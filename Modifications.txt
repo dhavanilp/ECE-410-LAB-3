@@ -1,0 +1,16 @@
+Added:
+extension_unit.vhdl
+mux2_to_1.vhdl
+tri_state_buffer.vhd
+alu.vhdl
+register_fil.vhdl
+my_riscv_tb.vhdl
+
+Implementing HALT:
+- added new state_type,instr for HALT
+- added opcode for HALT = "1111111"
+- when current state is HALT, set next_state to HALT. This ensures that the state remains in HALT until RESET signal is sent. Implementation of reset is already given
+
+Testing HALT:
+-changed instruction memory to include HALT after first 2 LW
+-created modified tb in my_riscv_tb.vhdl, since HALT is added after first 2 LW, split the for loop into 2, first one runs until HALT instruction is performed, then waits for 15 ns then flips the reset signal on and off, then the second for loop for rest of instruction.

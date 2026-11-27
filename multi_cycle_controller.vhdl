@@ -43,10 +43,11 @@ ARCHITECTURE behavioral OF multi_cycle_controller IS
     --------------------------------------------------------------------------
     -- State and Instruction Type Definitions
     --------------------------------------------------------------------------
-    TYPE instr IS (LW, SW, ADD, BEQ, NOP);
+    TYPE instr IS (LW, SW, ADD, BEQ, HALT, NOP);
     TYPE instruction_type IS (U, J, I, S, B, R);
     TYPE state_type IS (
         RESET_INIT,
+        HALT,
         FETCH,
         DECODE,
         MEM_ADR,
@@ -68,6 +69,7 @@ ARCHITECTURE behavioral OF multi_cycle_controller IS
     CONSTANT OPCODE_SW  : STD_LOGIC_VECTOR(6 DOWNTO 0) := "0100011";
     CONSTANT OPCODE_ADD : STD_LOGIC_VECTOR(6 DOWNTO 0) := "0110011";
     CONSTANT OPCODE_BEQ : STD_LOGIC_VECTOR(6 DOWNTO 0) := "1100011";
+    CONSTANT OPCODE_HALT: STD_LOGIC_VECTOR(6 DOWNTO 0) := "1111111";
 
     TYPE imm_codes IS ARRAY (instruction_type) OF STD_LOGIC_VECTOR(2 DOWNTO 0);
     CONSTANT imm_code : imm_codes := (
@@ -121,6 +123,7 @@ BEGIN
             SW  WHEN OPCODE_SW,
             ADD WHEN OPCODE_ADD,
             BEQ WHEN OPCODE_BEQ,
+            HALT WHEN OPCODE_HALT,
             NOP WHEN OTHERS;
 
     WITH op_code SELECT
@@ -176,7 +179,10 @@ BEGIN
                 next_state   <= FETCH;
                 ir_write_s   <= '1';
                 pc_write_s   <= '1';
-
+                
+            WHEN HALT =>
+                next_state <= HALT; --keep halting until RESET signal is sent, when that happens, CPU goes to fetch
+                
             WHEN FETCH =>
                 next_state   <= DECODE;
                 IF op_code = OPCODE_BEQ THEN
@@ -203,6 +209,9 @@ BEGIN
                         alu_ctrl_s   <= "101";
                         result_src_s <= "00";
                         pc_write_s <= zero_flag;
+                        
+                    WHEN OPCODE_HALT =>
+                        next_state <= HALT;
 
                     WHEN OTHERS =>
                         NULL;
