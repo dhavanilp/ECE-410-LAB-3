@@ -14,3 +14,12 @@ Implementing HALT:
 Testing HALT:
 -changed instruction memory to include HALT after first 2 LW
 -created modified tb in my_riscv_tb.vhdl, since HALT is added after first 2 LW, split the for loop into 2, first one runs until HALT instruction is performed, then waits for 15 ns then flips the reset signal on and off, then the second for loop for rest of instruction.
+
+
+Instructions on how to view simulations:
+
+1) Close all running simulations
+2) 'Flow -> Open Static Simulation', choose first .wdb file
+3) 'File -> Simulation Waveform -> Open Configuration', choose respective .wcfg file
+4) Repeat steps 2 and 3 for second waveform
+5) Can only view 1 simulation at a time, need to click on tabs on top for each waveform to go back and forth
