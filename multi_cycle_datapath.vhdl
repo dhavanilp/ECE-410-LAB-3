@@ -118,8 +118,8 @@ BEGIN
     dp_imm_ext : ENTITY work.extension_unit(behavioral)
         PORT MAP(
             din   => instruction(31 DOWNTO 7),
-            imm_sel => ctrl,
-            imm_ext => dout
+            ctrl => imm_sel,
+            dout => imm_ext
         );
 
     --------------------------------------------------------------------
