@@ -57,13 +57,42 @@ ARCHITECTURE rtl OF combined_mem IS
         
         -- Modified Program (Part 3) use sim1
 --        0 => x"", 1 => x"", 2 => x"", 3 => x"",
+
+--lw x10, 12(x0) load C
+--lw x11, 16(x0) load Seed
+--lw x12, x0 load S1
+--lw x13, 4(x0) load S2
+--lw x14, 8(x0) load S3
+--lw x15, 16(x0) load Seed value as first Register value
+--sll x16, x15, x12 shift left 1
+--and x17, x10, x15 and c and Register
+--sll x18, x17, x14 shift left 3
+--xor x19, x15, x16 xor register and output of shift 1
+--slr x20, x19, x13 shift right 2
+--xor x21, x20 x18 xor output of shift 2 and output of shift 3 (final output)
+--addi x15, x21, 0 copy the final output value into Register
+--beq x0, x0, -28
+--Register Values:
+--x10 = C value
+--x11 = Seed value
+--x12 = Shift 1 by (13)
+--x13 = Shift 2 by (19)
+--x14 = Shift 3 by (12)
+--x15 = Register / Shift 1 in
+--x16 = Shift 1 out
+--x17 = AND out / Shift 3 in
+--x18 = Shift 3 out / XOR2 first in
+--x19 = XOR1 out / Shift 2 in
+--x20 = Shift 2 out / XOR2 second in
+--x21 = XOR2 out / Final Scrambled value
+
         
         -- Modified Data (Part 3)
 --        0 => x"0D", 1 => x"00", 2 => x"00", 3 => x"00", --S1 = 13
 --        4 => x"13", 5 => x"00", 6 => x"00", 7 => x"00", --S2 = 19
 --        8 => x"0C", 9 => x"00", 10 => x"00", 11 => x"00", --S3 = 12
 --        12 => x"FE", 13 => x"FF", 14 => x"FF", 15 => x"FF", --C = 0xFFFF FFFE
---        16 => x"", 17 => x"", 18 => x"", 19 => x"",
+--        16 => x"", 17 => x"", 18 => x"", 19 => x"",   --Seed
         --------------------------------------------------
         -- DATA
         --------------------------------------------------
