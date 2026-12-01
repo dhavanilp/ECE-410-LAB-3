@@ -50,7 +50,7 @@ BEGIN
         reset <= '0';
         WAIT FOR 1 ns;
         
-        FOR i IN 16 TO 40 LOOP
+        FOR i IN 16 TO 44 LOOP
             clock <= '1';
             WAIT FOR 2 ns;
             clock <= '0';

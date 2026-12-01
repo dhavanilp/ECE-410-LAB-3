@@ -43,7 +43,7 @@ ARCHITECTURE behavioral OF multi_cycle_controller IS
     --------------------------------------------------------------------------
     -- State and Instruction Type Definitions
     --------------------------------------------------------------------------
-    TYPE instr IS (LW, SW, ADD, BEQ, HALT, SHIFT, NOP);
+    TYPE instr IS (LW, SW, ADD, BEQ, HALT, SHIFTL, SHIFTR, ADDI, NOP);
     TYPE instruction_type IS (U, J, I, S, B, R);
     TYPE state_type IS (
         RESET_INIT,
@@ -71,7 +71,7 @@ ARCHITECTURE behavioral OF multi_cycle_controller IS
     CONSTANT OPCODE_BEQ : STD_LOGIC_VECTOR(6 DOWNTO 0) := "1100011";
     CONSTANT OPCODE_HALT: STD_LOGIC_VECTOR(6 DOWNTO 0) := "1111111";
     CONSTANT OPCODE_SHIFT: STD_LOGIC_VECTOR(6 DOWNTO 0) := "0110011"; --same opcode for shift left and shift right
-    --need one more for Part 2
+    CONSTANT OPCODE_ADDI : STD_LOGIC_VECTOR(6 DOWNTO 0) := "0010011";
 
     TYPE imm_codes IS ARRAY (instruction_type) OF STD_LOGIC_VECTOR(2 DOWNTO 0);
     CONSTANT imm_code : imm_codes := (
@@ -119,21 +119,32 @@ BEGIN
     --------------------------------------------------------------------------
     -- Instruction decoding and immediate selection
     --------------------------------------------------------------------------
-    WITH op_code SELECT
-        instruction <=
-            LW  WHEN OPCODE_LW,
-            SW  WHEN OPCODE_SW,
-            ADD WHEN OPCODE_ADD,
-            BEQ WHEN OPCODE_BEQ,
-            HALT WHEN OPCODE_HALT, 
-            NOP WHEN OTHERS;
+--    WITH op_code SELECT
+--        instruction <=
+--            LW  WHEN OPCODE_LW,
+--            SW  WHEN OPCODE_SW,
+--            ADD WHEN OPCODE_ADD,
+--            BEQ WHEN OPCODE_BEQ,
+--            HALT WHEN OPCODE_HALT, 
+--            NOP WHEN OTHERS;
             
 --    instruction <= SHIFT when
 --        (op_code = OPCODE_SHIFT and funct3 /= "000");   --set instruction to SHIFT when opcode and funct3 is correct (opcode of SHIFT and ADD is the same)    
 
+    instruction <=
+        LW WHEN op_code = OPCODE_LW else 
+        SW WHEN op_code = OPCODE_SW else
+        ADD WHEN (op_code = OPCODE_ADD and funct3 = "000") else
+        SHIFTL WHEN (op_code = OPCODE_SHIFT and funct3 = "001") else
+        SHIFTR WHEN (op_code = OPCODE_SHIFT and funct3 = "101") else 
+        BEQ WHEN op_code = OPCODE_BEQ else
+        HALT WHEN op_code = OPCODE_HALT else
+        ADDI WHEN op_code = OPCODE_ADDI else
+        NOP;
+    
     WITH op_code SELECT
         instr_type <=
-            I WHEN OPCODE_LW,
+            I WHEN OPCODE_LW | OPCODE_ADDI,
             S WHEN OPCODE_SW,
             B WHEN OPCODE_BEQ,
             R WHEN OTHERS;
@@ -220,6 +231,13 @@ BEGIN
                             alu_src_b_s <= "00";
                             alu_ctrl_s <= "111";
                         end if;
+                    
+                    WHEN OPCODE_ADDI =>
+                        next_state <= ALU_WB;
+                        reg_write_s <= '1';
+                        alu_src_a_s <= "10";
+                        alu_src_b_s <= "01";
+                        alu_ctrl_s <= "100";    
 
                     WHEN OPCODE_BEQ =>
                         next_state <= BRANCH;
