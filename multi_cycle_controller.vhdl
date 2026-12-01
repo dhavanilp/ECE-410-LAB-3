@@ -43,7 +43,7 @@ ARCHITECTURE behavioral OF multi_cycle_controller IS
     --------------------------------------------------------------------------
     -- State and Instruction Type Definitions
     --------------------------------------------------------------------------
-    TYPE instr IS (LW, SW, ADD, BEQ, HALT, NOP);
+    TYPE instr IS (LW, SW, ADD, BEQ, HALT, SHIFT, NOP);
     TYPE instruction_type IS (U, J, I, S, B, R);
     TYPE state_type IS (
         RESET_INIT,
@@ -70,6 +70,8 @@ ARCHITECTURE behavioral OF multi_cycle_controller IS
     CONSTANT OPCODE_ADD : STD_LOGIC_VECTOR(6 DOWNTO 0) := "0110011";
     CONSTANT OPCODE_BEQ : STD_LOGIC_VECTOR(6 DOWNTO 0) := "1100011";
     CONSTANT OPCODE_HALT: STD_LOGIC_VECTOR(6 DOWNTO 0) := "1111111";
+    CONSTANT OPCODE_SHIFT: STD_LOGIC_VECTOR(6 DOWNTO 0) := "0110011"; --same opcode for shift left and shift right
+    --need one more for Part 2
 
     TYPE imm_codes IS ARRAY (instruction_type) OF STD_LOGIC_VECTOR(2 DOWNTO 0);
     CONSTANT imm_code : imm_codes := (
@@ -123,8 +125,11 @@ BEGIN
             SW  WHEN OPCODE_SW,
             ADD WHEN OPCODE_ADD,
             BEQ WHEN OPCODE_BEQ,
-            HALT WHEN OPCODE_HALT,
+            HALT WHEN OPCODE_HALT, 
             NOP WHEN OTHERS;
+            
+--    instruction <= SHIFT when
+--        (op_code = OPCODE_SHIFT and funct3 /= "000");   --set instruction to SHIFT when opcode and funct3 is correct (opcode of SHIFT and ADD is the same)    
 
     WITH op_code SELECT
         instr_type <=
@@ -198,9 +203,23 @@ BEGIN
                         alu_src_b_s  <= "01";
                         result_src_s <= "00";
 
-                    WHEN OPCODE_ADD =>
-                        next_state   <= ALU_WB;
-                        reg_write_s  <= '1';
+                    WHEN OPCODE_ADD => --same opcode for shift
+                        if funct3 = "000" then  --add
+                            next_state   <= ALU_WB;
+                            reg_write_s  <= '1';
+                        elsif funct3 = "001" then --shift left
+                            next_state <= ALU_WB;
+                            reg_write_s <= '1';
+                            alu_src_a_s <= "10";
+                            alu_src_b_s <= "00";
+                            alu_ctrl_s <= "110";
+                        elsif funct3 = "101" then    --shift right
+                            next_state <= ALU_WB;
+                            reg_write_s <= '1';
+                            alu_src_a_s <= "10";
+                            alu_src_b_s <= "00";
+                            alu_ctrl_s <= "111";
+                        end if;
 
                     WHEN OPCODE_BEQ =>
                         next_state <= BRANCH;
@@ -212,7 +231,19 @@ BEGIN
                         
                     WHEN OPCODE_HALT =>
                         next_state <= HALT;
-
+                        
+--                    WHEN OPCODE_SHIFT =>
+--                        next_state <= ALU_WB;
+--                        reg_write_s <= '1';
+--                        alu_src_a_s <= "10";
+--                        alu_src_b_s <= "00";
+                        
+--                        if funct3 = "001" then --shift left
+--                            alu_ctrl_s <= "110";
+--                        elsif funct3 = "101" then --shift right
+--                            alu_ctrl_s <= "111";
+--                        end if;
+                        
                     WHEN OTHERS =>
                         NULL;
                 END CASE;
