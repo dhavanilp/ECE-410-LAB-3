@@ -43,7 +43,7 @@ ARCHITECTURE behavioral OF multi_cycle_controller IS
     --------------------------------------------------------------------------
     -- State and Instruction Type Definitions
     --------------------------------------------------------------------------
-    TYPE instr IS (LW, SW, ADD, BEQ, HALT, SHIFTL, SHIFTR, ADDI, NOP);
+    TYPE instr IS (LW, SW, ADD, BEQ, HALT, SHIFTL, SHIFTR, ADDI, \AND\, \XOR\, NOP);
     TYPE instruction_type IS (U, J, I, S, B, R);
     TYPE state_type IS (
         RESET_INIT,
@@ -135,6 +135,8 @@ BEGIN
         LW WHEN op_code = OPCODE_LW else 
         SW WHEN op_code = OPCODE_SW else
         ADD WHEN (op_code = OPCODE_ADD and funct3 = "000") else
+        \AND\ WHEN (op_code = OPCODE_ADD and funct3 = "111") else
+        \XOR\ WHEN (op_code = OPCODE_ADD and funct3 = "100") else
         SHIFTL WHEN (op_code = OPCODE_SHIFT and funct3 = "001") else
         SHIFTR WHEN (op_code = OPCODE_SHIFT and funct3 = "101") else 
         BEQ WHEN op_code = OPCODE_BEQ else
@@ -230,6 +232,18 @@ BEGIN
                             alu_src_a_s <= "10";
                             alu_src_b_s <= "00";
                             alu_ctrl_s <= "111";
+                        elsif funct3 = "111" then --and
+                            next_state <= ALU_WB;
+                            reg_write_s <= '1';
+                            alu_src_a_s <= "10";
+                            alu_src_b_s <= "00";
+                            alu_ctrl_s <= "001";
+                        elsif funct3 = "100" then --xor
+                            next_state <= ALU_WB;
+                            reg_write_s <= '1';
+                            alu_src_a_s <= "10";
+                            alu_src_b_s <= "00";
+                            alu_ctrl_s <= "011";
                         end if;
                     
                     WHEN OPCODE_ADDI =>

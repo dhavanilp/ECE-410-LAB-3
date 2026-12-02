@@ -44,18 +44,18 @@ begin
             extend := (others => imm(11));  --set sign extend based on immediate value
             dout <= extend(31 DOWNTO 12) & imm(11 DOWNTO 0); 
             
-        when "011" =>   --U-type, place in upper bit, fill rest with 0s
+        when "000" =>   --U-type, place in upper bit, fill rest with 0s
             imm(31 DOWNTO 12) := din(31 DOWNTO 12);
             extend := (others => '0'); --for U-type extend with 0s
             dout <= imm(31 DOWNTO 12) & extend(11 DOWNTO 0);
             
-        when "100" =>   --S-type, combine and sign extend
+        when "011" =>   --S-type, combine and sign extend
             imm(11 DOWNTO 5) := din(31 DOWNTO 25);
             imm(4 DOWNTO 0) := din(11 DOWNTO 7);
             extend := (others => imm(11));
             dout <= extend(31 DOWNTO 12) & imm(11 DOWNTO 0);
             
-        when "101" =>   --B-type, reorder and combine then sign extend (bit 0 is always 0)
+        when "100" =>   --B-type, reorder and combine then sign extend (bit 0 is always 0)
             imm(12) := din(31);
             imm(11) := din(7);
             imm(10 DOWNTO 5) := din(30 DOWNTO 25);
@@ -64,7 +64,7 @@ begin
             extend := (others => imm(12));
             dout <= extend(31 DOWNTO 13) & imm(12 DOWNTO 0);
         
-        when "110" =>   --J-type, reorder and combine then sign extend (bit 0 is always 0)
+        when "001" =>   --J-type, reorder and combine then sign extend (bit 0 is always 0)
             imm(20) := din(31);
             imm(19 DOWNTO 12) := din(19 DOWNTO 12);
             imm(11) := din(20);

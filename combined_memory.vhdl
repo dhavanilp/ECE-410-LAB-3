@@ -43,35 +43,34 @@ ARCHITECTURE rtl OF combined_mem IS
         
         
         -- Modified Program (Part 2) use sim2
-        0 => x"83", 1 => x"23", 2 => x"00", 3 => x"10",     -- lw x7, 256(x0)
-        4 => x"03", 5 => x"24", 6 => x"40", 7 => x"10",     -- lw x8, 260(x0)
-        8 => x"FF", 9 => x"FF", 10 => x"FF", 11 => x"FF",   -- halt
-        12 => x"B3", 13 => x"14", 14 => x"74", 15 => x"00",   --sll x9, x8, x7 (0x007414b3)
---        12 => x"33", 13 => x"03", 14 => x"73", 15 => x"00",   -- add x6, x6, x7
-        16 => x"33", 17 => x"D5", 18 => x"74", 19 => x"00", --srl x10, x9, x8 (0x0074d533)   
-        20 => x"93", 21 => x"05", 22 => x"A5", 23 => x"00", --addi x11, x10, 10 (0x00a50593)
---        16 => x"23", 17 => x"24", 18 => x"60", 19 => x"10", -- sw x6, 264(x0)
-        24 => x"63", 25 => x"04", 26 => x"83", 27 => x"00", -- beq x6, x8, 8
-        28 => x"E3", 29 => x"0A", 30 => x"00", 31=> x"FE", -- beq x0, x0, -12
-        32 => x"03", 33 => x"25", 34 => x"80", 35 => x"10", -- lw x10, 264(x0)
+--        0 => x"83", 1 => x"23", 2 => x"00", 3 => x"10",     -- lw x7, 256(x0)
+--        4 => x"03", 5 => x"24", 6 => x"40", 7 => x"10",     -- lw x8, 260(x0)
+--        8 => x"FF", 9 => x"FF", 10 => x"FF", 11 => x"FF",   -- halt
+--        12 => x"B3", 13 => x"14", 14 => x"74", 15 => x"00",   --sll x9, x8, x7 (0x007414b3)
+----        12 => x"33", 13 => x"03", 14 => x"73", 15 => x"00",   -- add x6, x6, x7
+--        16 => x"33", 17 => x"D5", 18 => x"74", 19 => x"00", --srl x10, x9, x8 (0x0074d533)   
+--        20 => x"93", 21 => x"05", 22 => x"A5", 23 => x"00", --addi x11, x10, 10 (0x00a50593)
+----        16 => x"23", 17 => x"24", 18 => x"60", 19 => x"10", -- sw x6, 264(x0)
+--        24 => x"63", 25 => x"04", 26 => x"83", 27 => x"00", -- beq x6, x8, 8
+--        28 => x"E3", 29 => x"0A", 30 => x"00", 31=> x"FE", -- beq x0, x0, -12
+--        32 => x"03", 33 => x"25", 34 => x"80", 35 => x"10", -- lw x10, 264(x0)
         
         -- Modified Program (Part 3) use sim1
---        0 => x"", 1 => x"", 2 => x"", 3 => x"",
-
---lw x10, 12(x0) load C
---lw x11, 16(x0) load Seed
---lw x12, x0 load S1
---lw x13, 4(x0) load S2
---lw x14, 8(x0) load S3
---lw x15, 16(x0) load Seed value as first Register value
---sll x16, x15, x12 shift left 1
---and x17, x10, x15 and c and Register
---sll x18, x17, x14 shift left 3
---xor x19, x15, x16 xor register and output of shift 1
---slr x20, x19, x13 shift right 2
---xor x21, x20 x18 xor output of shift 2 and output of shift 3 (final output)
---addi x15, x21, 0 copy the final output value into Register
---beq x0, x0, -28
+        0 => x"03", 1 => x"25", 2 => x"80", 3 => x"0F", --lw x10, 248(x0)(0x0f802503) load C
+        4 => x"83", 5 => x"25", 6 => x"C0", 7 => x"0F", --lw x11, 252(x0) (0x0fc02583) load Seed
+        8 => x"03", 9 => x"26", 10 => x"00", 11 => x"00",   --lw x12, x0 (0x00002603) load S1
+        12 => x"83", 13 => x"26", 14 => x"00", 15 => x"0F", --lw x13, 240(x0)(0x0f002683) load S2
+        16 => x"03", 17 => x"27", 18 => x"40", 19 => x"0F", --lw x14, 244(x0) (0x0f402703) load S3
+        20 => x"83", 21 => x"27", 22 => x"C0", 23 => x"0F", --lw x15, 252(x0)(0x0fc02783) load Seed value as first Register value
+        24 => x"33", 25 => x"98", 26 => x"C7", 27 => x"00", --sll x16, x15, x12 (0x00c79833) shift left 1
+        28 => x"B3", 29 => x"78", 30 => x"F5", 31 => x"00", --and x17, x10, x15 (0x00f578b3) and c and Register
+        32 => x"33", 33 => x"99", 34 => x"E8", 35 => x"00", --sll x18, x17, x14 (0x00e89933) shift left 3
+        36 => x"B3", 37 => x"C9", 38 => x"07", 39 => x"01", --xor x19, x15, x16 (0x0107c9b3) xor register and output of shift 1
+        40 => x"33", 41 => x"DA", 42 => x"D9", 43 => x"00", --srl x20, x19, x13 (0x00d9da33) shift right 2
+        44 => x"B3", 45 => x"4A", 46 => x"2A", 47 => x"01", --xor x21, x20 x18 (0x012a4ab3)xor output of shift 2 and output of shift 3 (final output)
+        48 => x"93", 49 => x"87", 50 => x"0A", 51 => x"00", --addi x15, x21, 0 (0x000a8793) copy the final output value into Register
+        52 => x"E3", 53 => x"02", 54 => x"00", 55 => x"FE", --beq x0, x0, -28 (0xfe0002e3)
+        -- 0xfe000ee3
 --Register Values:
 --x10 = C value
 --x11 = Seed value
@@ -88,11 +87,11 @@ ARCHITECTURE rtl OF combined_mem IS
 
         
         -- Modified Data (Part 3)
---        0 => x"0D", 1 => x"00", 2 => x"00", 3 => x"00", --S1 = 13
---        4 => x"13", 5 => x"00", 6 => x"00", 7 => x"00", --S2 = 19
---        8 => x"0C", 9 => x"00", 10 => x"00", 11 => x"00", --S3 = 12
---        12 => x"FE", 13 => x"FF", 14 => x"FF", 15 => x"FF", --C = 0xFFFF FFFE
---        16 => x"", 17 => x"", 18 => x"", 19 => x"",   --Seed
+       236 => x"0D", 237 => x"00", 238 => x"00", 239 => x"00", --S1 = 13
+       240 => x"13", 241 => x"00", 242 => x"00", 243 => x"00", --S2 = 19
+       244 => x"0C", 245 => x"00", 246 => x"00", 247 => x"00", --S3 = 12
+       248 => x"FE", 249 => x"FF", 250 => x"FF", 251 => x"FF", --C = 0xFFFF FFFE
+       252 => x"89", 253 => x"18", 254 => x"A5", 255 => x"A5",   --Seed = 0xA5A51889
         --------------------------------------------------
         -- DATA
         --------------------------------------------------
