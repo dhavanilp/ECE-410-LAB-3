@@ -58,7 +58,7 @@ ARCHITECTURE rtl OF combined_mem IS
         -- Modified Program (Part 3) use sim1
         0 => x"03", 1 => x"25", 2 => x"80", 3 => x"0F", --lw x10, 248(x0)(0x0f802503) load C
         4 => x"83", 5 => x"25", 6 => x"C0", 7 => x"0F", --lw x11, 252(x0) (0x0fc02583) load Seed
-        8 => x"03", 9 => x"26", 10 => x"00", 11 => x"00",   --lw x12, x0 (0x00002603) load S1
+        8 => x"03", 9 => x"26", 10 => x"C0", 11 => x"0E",   --lw x12, 236(x0) (0x0ec02603) load S1
         12 => x"83", 13 => x"26", 14 => x"00", 15 => x"0F", --lw x13, 240(x0)(0x0f002683) load S2
         16 => x"03", 17 => x"27", 18 => x"40", 19 => x"0F", --lw x14, 244(x0) (0x0f402703) load S3
         20 => x"83", 21 => x"27", 22 => x"C0", 23 => x"0F", --lw x15, 252(x0)(0x0fc02783) load Seed value as first Register value
@@ -70,7 +70,7 @@ ARCHITECTURE rtl OF combined_mem IS
         44 => x"B3", 45 => x"4A", 46 => x"2A", 47 => x"01", --xor x21, x20 x18 (0x012a4ab3)xor output of shift 2 and output of shift 3 (final output)
         48 => x"93", 49 => x"87", 50 => x"0A", 51 => x"00", --addi x15, x21, 0 (0x000a8793) copy the final output value into Register
         52 => x"E3", 53 => x"02", 54 => x"00", 55 => x"FE", --beq x0, x0, -28 (0xfe0002e3)
-        -- 0xfe000ee3
+
 --Register Values:
 --x10 = C value
 --x11 = Seed value
