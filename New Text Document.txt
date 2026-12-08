@@ -1,0 +1,30 @@
+Files changed:
+data_memory.vhdl
+single_cycle_controller.vhdl
+single_cycle_datapath.vhdl
+single_cycle_riscv.vhd
+
+
+Files created:
+extension_unit.vhd
+single_cycle_controller_tb.vhdl
+single_cycle_datapath_tb.vhdl
+
+Components Completed:
+Data memory
+Single cycle controller
+Single cycle datapath
+single_cycle_riscv.vhd
+
+Comments:
+- in single_cycle_riscv.vhd, set output_buffer_ctl to 1 in port map so that we can always
+observe the output of the CPU
+
+- in single_cycle_datapath.vhdl changed dp_pc_adder instantiation from structural to
+behavioral (pc_adder is behavioral not structural)
+
+- in single_cycle_riscv.vhd, added signal output_buffer_ctl for output buffer control signal
+
+- when testing single_cycle_datapath, final output of CPU is correct, but register values aren't being updated on same clock cycle, delayed writes to register
+
+- when implementing branch functions only included function for BEQ, not sure if all types of branch instructions need to be included

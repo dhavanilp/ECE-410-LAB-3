@@ -39,8 +39,6 @@ BEGIN
         src_a XOR src_b                                     WHEN "011",
         STD_LOGIC_VECTOR(UNSIGNED(src_a) + UNSIGNED(src_b)) WHEN "100",
         STD_LOGIC_VECTOR(UNSIGNED(src_a) - UNSIGNED(src_b)) WHEN "101",
-        STD_LOGIC_VECTOR(shift_left(UNSIGNED(src_a), TO_INTEGER(UNSIGNED(src_b)))) WHEN "110",
-        STD_LOGIC_VECTOR(shift_right(UNSIGNED(src_a), TO_INTEGER(UNSIGNED(src_b)))) WHEN "111",
         (OTHERS => '0') WHEN OTHERS;
 
 END Behavioral;
